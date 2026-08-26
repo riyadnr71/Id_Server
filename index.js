@@ -116,6 +116,11 @@ app.post("/api/schools/verify-pin", async (req, res) => {
   }
 });
 
+
+
+
+
+
 /* =========================
    📄 TEMPLATE API
 ========================= */
@@ -205,6 +210,29 @@ app.put("/api/templates/:id", async (req, res) => {
     res.status(500).send({ success: false, message: "Update Failed" });
   }
 });
+
+
+
+// ✅✅✅ এই নতুন রাউটটা এখানে বসাবেন ✅✅✅
+app.get("/api/templates/public/home-designs", async (req, res) => {
+  try {
+    const database = await getDb();
+    const templateCollection = database.collection("templates");
+    
+    const mySchoolId = "6a72d409fc70ce9e102700a2"; 
+    
+    const result = await templateCollection
+      .find({ schoolId: mySchoolId })
+      .sort({ createdAt: -1 })
+      .toArray();
+      
+    res.send(result);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send({ message: "Server Error" });
+  }
+});
+
 
 
 app.delete("/api/templates/:id", async (req, res) => {
@@ -462,45 +490,6 @@ app.delete("/api/students/:id", async (req, res) => {
 });
 
 
-
-import axios from "axios"; // এটি উপরে থাকতে হবে
-
-/* =========================
-   🪄 BACKGROUND REMOVE (REMBG)
-========================= */
-app.post("/api/remove-bg", upload.single("image"), async (req, res) => {
-  try {
-    if (!req.file) {
-      return res.status(400).send({ success: false, message: "No image provided" });
-    }
-
-    const formData = new FormData();
-    formData.append("image", req.file.buffer, {
-      filename: "image.jpg",
-      contentType: req.file.mimetype,
-    });
-
-    const response = await axios.post("http://localhost:5000/ai/remove-bg", formData, {
-      headers: { "Content-Type": "multipart/form-data" },
-      responseType: "arraybuffer",
-    });
-
-    res.set({
-      "Content-Type": "image/png",
-      "Content-Length": response.data.length,
-    });
-    res.send(response.data);
-
-  } catch (err) {
-    console.error("BG Remove Error:", err.message);
-    res.status(500).send({ success: false, message: "AI Service Error" });
-  }
-});
-
-
-
-
-
 /* =========================
    🏫 SCHOOL API
 ========================= */
@@ -582,6 +571,9 @@ app.delete("/api/schools/:id", async (req, res) => {
   }
 });
 
+
+
+
 app.get("/", (req, res) => {
   res.send("ID Card API Running");
 });
@@ -591,7 +583,6 @@ const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
-
 
 
 // ✅ CRITICAL: Export the app for Vercel
